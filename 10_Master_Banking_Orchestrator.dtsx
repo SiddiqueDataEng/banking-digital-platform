@@ -1,0 +1,385 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="1/30/2026 12:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="BANKING-ETL-SERVER"
+  DTS:CreatorName="BANKING\ssis_service"
+  DTS:DTSID="{BAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5035.3"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="Master_Banking_Orchestrator"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{BAAAAAAA-BBBB-CCCC-DDDD-AAAAAAAAAAAA}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[BankingDB]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{12345678-1234-1234-1234-123456789012}"
+      DTS:ObjectName="BankingDB">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=BankingDB;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{VAR00001-0000-0000-0000-000000000001}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ExecutionStartTime">
+      <DTS:VariableValue
+        DTS:DataType="7">1/30/2026 12:00:00 PM</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{VAR00002-0000-0000-0000-000000000002}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="BatchID">
+      <DTS:VariableValue
+        DTS:DataType="8">BATCH_20260130_120000</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{VAR00003-0000-0000-0000-000000000003}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProcessingMode">
+      <DTS:VariableValue
+        DTS:DataType="8">FULL</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <!-- Start Logging Task -->
+    <DTS:Executable
+      DTS:refId="Package\Start Execution Logging"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Log the start of master orchestration execution"
+      DTS:DTSID="{TASK0001-0000-0000-0000-000000000001}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Start Execution Logging"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{12345678-1234-1234-1234-123456789012}"
+          SQLTask:SqlStatementSource="INSERT INTO LOG.ETL_Execution_Log (PackageName, ExecutionID, StartTime, Status, RecordsProcessed) VALUES ('Master_Banking_Orchestrator', NEWID(), GETDATE(), 'Started', 0)"
+          xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Extract Core Banking Data -->
+    <DTS:Executable
+      DTS:refId="Package\Extract Core Banking"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Core Banking Data Extraction Package"
+      DTS:DTSID="{TASK0002-0000-0000-0000-000000000002}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Extract Core Banking"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Extract_Core_Banking.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Extract Digital Channels Data -->
+    <DTS:Executable
+      DTS:refId="Package\Extract Digital Channels"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Digital Channels Data Extraction Package"
+      DTS:DTSID="{TASK0003-0000-0000-0000-000000000003}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Extract Digital Channels"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Extract_Digital_Channels.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Extract Payment Data -->
+    <DTS:Executable
+      DTS:refId="Package\Extract Payment Data"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Payment Data Extraction Package"
+      DTS:DTSID="{TASK0004-0000-0000-0000-000000000004}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Extract Payment Data"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Extract_Payment_Data.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Extract Risk Data -->
+    <DTS:Executable
+      DTS:refId="Package\Extract Risk Data"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Risk Data Extraction Package"
+      DTS:DTSID="{TASK0005-0000-0000-0000-000000000005}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Extract Risk Data"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Extract_Risk_Data.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Transaction Analytics -->
+    <DTS:Executable
+      DTS:refId="Package\Transaction Analytics"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Transaction Analytics Package"
+      DTS:DTSID="{TASK0006-0000-0000-0000-000000000006}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Transaction Analytics"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Transaction_Analytics.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Fraud Detection -->
+    <DTS:Executable
+      DTS:refId="Package\Fraud Detection"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Fraud Detection Package"
+      DTS:DTSID="{TASK0007-0000-0000-0000-000000000007}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Fraud Detection"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Fraud_Detection.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Customer Analytics -->
+    <DTS:Executable
+      DTS:refId="Package\Customer Analytics"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Customer Analytics Package"
+      DTS:DTSID="{TASK0008-0000-0000-0000-000000000008}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Customer Analytics"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Customer_Analytics.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Regulatory Reporting -->
+    <DTS:Executable
+      DTS:refId="Package\Regulatory Reporting"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Regulatory Reporting Package"
+      DTS:DTSID="{TASK0009-0000-0000-0000-000000000009}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Regulatory Reporting"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Regulatory_Reporting.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Risk Assessment -->
+    <DTS:Executable
+      DTS:refId="Package\Risk Assessment"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Risk Assessment Package"
+      DTS:DTSID="{TASK0010-0000-0000-0000-000000000010}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Risk Assessment"
+      DTS:TaskContact="Execute Package Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask:ExecutePackageTaskData
+          ExecutePackageTask:PackageName="Risk_Assessment.dtsx"
+          ExecutePackageTask:UseProjectReference="True"
+          xmlns:ExecutePackageTask="www.microsoft.com/sqlserver/dts/tasks/executepackagetask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Complete Execution Logging -->
+    <DTS:Executable
+      DTS:refId="Package\Complete Execution Logging"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Log the completion of master orchestration execution"
+      DTS:DTSID="{TASK0011-0000-0000-0000-000000000011}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Complete Execution Logging"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{12345678-1234-1234-1234-123456789012}"
+          SQLTask:SqlStatementSource="UPDATE LOG.ETL_Execution_Log SET EndTime = GETDATE(), Status = 'Completed' WHERE PackageName = 'Master_Banking_Orchestrator' AND EndTime IS NULL"
+          xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+
+  <!-- Precedence Constraints (Workflow) -->
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Start to Extract Core Banking]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000001-0000-0000-0000-000000000001}"
+      DTS:From="Package\Start Execution Logging"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Start to Extract Core Banking"
+      DTS:To="Package\Extract Core Banking" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Core Banking to Digital Channels]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000002-0000-0000-0000-000000000002}"
+      DTS:From="Package\Extract Core Banking"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Core Banking to Digital Channels"
+      DTS:To="Package\Extract Digital Channels" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Digital Channels to Payment Data]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000003-0000-0000-0000-000000000003}"
+      DTS:From="Package\Extract Digital Channels"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Digital Channels to Payment Data"
+      DTS:To="Package\Extract Payment Data" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Payment Data to Risk Data]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000004-0000-0000-0000-000000000004}"
+      DTS:From="Package\Extract Payment Data"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Payment Data to Risk Data"
+      DTS:To="Package\Extract Risk Data" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Risk Data to Transaction Analytics]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000005-0000-0000-0000-000000000005}"
+      DTS:From="Package\Extract Risk Data"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Risk Data to Transaction Analytics"
+      DTS:To="Package\Transaction Analytics" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Transaction Analytics to Fraud Detection]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000006-0000-0000-0000-000000000006}"
+      DTS:From="Package\Transaction Analytics"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Transaction Analytics to Fraud Detection"
+      DTS:To="Package\Fraud Detection" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Fraud Detection to Customer Analytics]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000007-0000-0000-0000-000000000007}"
+      DTS:From="Package\Fraud Detection"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Fraud Detection to Customer Analytics"
+      DTS:To="Package\Customer Analytics" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Customer Analytics to Regulatory Reporting]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000008-0000-0000-0000-000000000008}"
+      DTS:From="Package\Customer Analytics"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Customer Analytics to Regulatory Reporting"
+      DTS:To="Package\Regulatory Reporting" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Regulatory Reporting to Risk Assessment]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000009-0000-0000-0000-000000000009}"
+      DTS:From="Package\Regulatory Reporting"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Regulatory Reporting to Risk Assessment"
+      DTS:To="Package\Risk Assessment" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Risk Assessment to Complete Logging]"
+      DTS:CreationName=""
+      DTS:DTSID="{PC000010-0000-0000-0000-000000000010}"
+      DTS:From="Package\Risk Assessment"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Risk Assessment to Complete Logging"
+      DTS:To="Package\Complete Execution Logging" />
+  </DTS:PrecedenceConstraints>
+
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+  <Package design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout Capacity="16" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
+        <NodeLayout Size="200,42" Id="Package\Start Execution Logging" TopLeft="100,50" />
+        <NodeLayout Size="200,42" Id="Package\Extract Core Banking" TopLeft="100,120" />
+        <NodeLayout Size="200,42" Id="Package\Extract Digital Channels" TopLeft="100,190" />
+        <NodeLayout Size="200,42" Id="Package\Extract Payment Data" TopLeft="100,260" />
+        <NodeLayout Size="200,42" Id="Package\Extract Risk Data" TopLeft="100,330" />
+        <NodeLayout Size="200,42" Id="Package\Transaction Analytics" TopLeft="100,400" />
+        <NodeLayout Size="200,42" Id="Package\Fraud Detection" TopLeft="100,470" />
+        <NodeLayout Size="200,42" Id="Package\Customer Analytics" TopLeft="100,540" />
+        <NodeLayout Size="200,42" Id="Package\Regulatory Reporting" TopLeft="100,610" />
+        <NodeLayout Size="200,42" Id="Package\Risk Assessment" TopLeft="100,680" />
+        <NodeLayout Size="200,42" Id="Package\Complete Execution Logging" TopLeft="100,750" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

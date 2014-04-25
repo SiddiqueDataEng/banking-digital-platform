@@ -1,0 +1,600 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="1/30/2026 12:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="BANKING-ETL-SERVER"
+  DTS:CreatorName="BANKING\ssis_service"
+  DTS:DTSID="{B6666666-6666-6666-6666-666666666666}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5035.3"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="Fraud_Detection"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{B6666666-7777-8888-9999-666666666666}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[BankingDB]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{FRAUD001-0000-0000-0000-000000000001}"
+      DTS:ObjectName="BankingDB">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=BankingDB;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FVAR0001-0000-0000-0000-000000000001}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="FraudThreshold">
+      <DTS:VariableValue
+        DTS:DataType="5">75.0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FVAR0002-0000-0000-0000-000000000002}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="AlertsGenerated">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FVAR0003-0000-0000-0000-000000000003}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProcessingDate">
+      <DTS:VariableValue
+        DTS:DataType="7">1/30/2026 12:00:00 PM</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <!-- Initialize Fraud Detection -->
+    <DTS:Executable
+      DTS:refId="Package\Initialize Fraud Detection"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Initialize fraud detection parameters and rules"
+      DTS:DTSID="{FTASK001-0000-0000-0000-000000000001}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Initialize Fraud Detection"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{FRAUD001-0000-0000-0000-000000000001}"
+          SQLTask:SqlStatementSource="
+-- Update fraud detection parameters
+UPDATE FRAUD.Fraud_Rules SET IsActive = 1 WHERE IsActive IS NULL;
+
+-- Log fraud detection start
+INSERT INTO LOG.ETL_Execution_Log (PackageName, ExecutionID, StartTime, Status, RecordsProcessed)
+VALUES ('Fraud_Detection', NEWID(), GETDATE(), 'Started', 0);
+
+-- Initialize temporary fraud scoring table
+IF OBJECT_ID('tempdb..#FraudScoring') IS NOT NULL DROP TABLE #FraudScoring;
+CREATE TABLE #FraudScoring (
+    TransactionID BIGINT,
+    CustomerID BIGINT,
+    FraudScore DECIMAL(5,2) DEFAULT 0,
+    RiskFactors NVARCHAR(MAX),
+    ProcessedFlag BIT DEFAULT 0
+);
+
+PRINT 'Fraud Detection initialized successfully';"
+          xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Data Flow: Real-time Fraud Analysis -->
+    <DTS:Executable
+      DTS:refId="Package\Real-time Fraud Analysis"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Analyze transactions for fraud patterns using custom C# component"
+      DTS:DTSID="{FTASK002-0000-0000-0000-000000000002}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Real-time Fraud Analysis"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1"
+          xmlns="www.microsoft.com/SqlServer/Dts/Pipeline">
+          <components>
+            <!-- Source: Recent Transactions -->
+            <component
+              refId="1"
+              name="Recent Transactions Source"
+              componentClassID="Microsoft.OLEDBSource">
+              <properties>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">
+SELECT 
+    t.TransactionID,
+    t.AccountID,
+    t.TransactionNumber,
+    t.TransactionDate,
+    t.TransactionType,
+    t.Amount,
+    t.Currency,
+    t.Description,
+    t.MerchantName,
+    t.MerchantCategory,
+    t.Channel,
+    t.Location,
+    t.CardNumber,
+    t.AuthorizationCode,
+    t.TransactionStatus,
+    a.CustomerID,
+    c.CustomerNumber,
+    c.RiskRating,
+    c.CreditScore,
+    -- Calculate customer transaction statistics
+    (SELECT AVG(Amount) FROM BANKING.Transactions t2 
+     WHERE t2.AccountID = t.AccountID 
+     AND t2.TransactionDate >= DATEADD(DAY, -90, GETDATE())) as CustomerAvgAmount,
+    (SELECT STDEV(Amount) FROM BANKING.Transactions t2 
+     WHERE t2.AccountID = t.AccountID 
+     AND t2.TransactionDate >= DATEADD(DAY, -90, GETDATE())) as CustomerStdDevAmount,
+    -- Get last transaction location
+    (SELECT TOP 1 Location FROM BANKING.Transactions t3 
+     WHERE t3.AccountID = t.AccountID 
+     AND t3.TransactionDate < t.TransactionDate 
+     ORDER BY t3.TransactionDate DESC) as LastTransactionLocation,
+    -- Count today's transactions
+    (SELECT COUNT(*) FROM BANKING.Transactions t4 
+     WHERE t4.AccountID = t.AccountID 
+     AND CAST(t4.TransactionDate AS DATE) = CAST(GETDATE() AS DATE)) as TodayTransactionCount,
+    -- Sum today's transaction amounts
+    (SELECT SUM(ABS(Amount)) FROM BANKING.Transactions t5 
+     WHERE t5.AccountID = t.AccountID 
+     AND CAST(t5.TransactionDate AS DATE) = CAST(GETDATE() AS DATE)) as TodayTransactionAmount
+FROM BANKING.Transactions t
+INNER JOIN BANKING.Accounts a ON t.AccountID = a.AccountID
+INNER JOIN BANKING.Customers c ON a.CustomerID = c.CustomerID
+WHERE t.TransactionDate >= DATEADD(HOUR, -1, GETDATE())
+  AND t.TransactionStatus = 'Completed'
+  AND (t.FraudScore IS NULL OR t.FraudScore = 0)
+ORDER BY t.TransactionDate DESC</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="1"
+                  connectionManagerID="Package.ConnectionManagers[BankingDB]"
+                  connectionManagerRefId="Package.ConnectionManagers[BankingDB]"
+                  name="OleDbConnection" />
+              </connections>
+            </component>
+
+            <!-- Custom Script Component: Fraud Detection Engine -->
+            <component
+              refId="2"
+              name="Fraud Detection Engine"
+              componentClassID="Microsoft.ScriptComponentHost">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="The script language."
+                  name="ScriptLanguage">Microsoft Visual C# 2022</property>
+                <property
+                  dataType="System.String"
+                  description="The script code."
+                  name="ScriptText">
+using System;
+using System.Data;
+using Microsoft.SqlServer.Dts.Pipeline.Wrapper;
+using Microsoft.SqlServer.Dts.Runtime.Wrapper;
+using System.Collections.Generic;
+
+[Microsoft.SqlServer.Dts.Pipeline.SSISScriptComponentEntryPointAttribute]
+public class ScriptMain : UserComponent
+{
+    private double fraudThreshold = 75.0;
+    
+    public override void PreExecute()
+    {
+        base.PreExecute();
+        // Initialize fraud detection parameters
+        fraudThreshold = Variables.FraudThreshold;
+    }
+
+    public override void Input0_ProcessInputRow(Input0Buffer Row)
+    {
+        try
+        {
+            // Initialize fraud analysis result
+            double fraudScore = 0;
+            List&lt;string&gt; riskFactors = new List&lt;string&gt;();
+            
+            // Rule 1: Unusual Amount Analysis
+            if (!Row.CustomerAvgAmount_IsNull && !Row.CustomerStdDevAmount_IsNull)
+            {
+                double avgAmount = Row.CustomerAvgAmount;
+                double stdDev = Row.CustomerStdDevAmount;
+                double zScore = Math.Abs(Row.Amount - avgAmount) / (stdDev > 0 ? stdDev : 1);
+                
+                if (zScore > 3.0)
+                {
+                    double amountRisk = Math.Min(50, zScore * 10);
+                    fraudScore += amountRisk;
+                    riskFactors.Add($"Unusual amount: {zScore:F1} std deviations from average");
+                }
+            }
+            
+            // Rule 2: Time Pattern Analysis
+            DateTime transactionTime = Row.TransactionDate;
+            int hour = transactionTime.Hour;
+            
+            if (hour >= 2 && hour <= 5)
+            {
+                fraudScore += 15;
+                riskFactors.Add($"Late night transaction at {hour:D2}:00");
+            }
+            
+            // Rule 3: Round Amount Detection
+            if (Row.Amount % 100 == 0 && Row.Amount >= 500)
+            {
+                fraudScore += 10;
+                riskFactors.Add($"Suspicious round amount: ${Row.Amount:F2}");
+            }
+            
+            // Rule 4: High Velocity Detection
+            if (!Row.TodayTransactionCount_IsNull && Row.TodayTransactionCount > 10)
+            {
+                fraudScore += Math.Min(30, Row.TodayTransactionCount * 2);
+                riskFactors.Add($"High transaction velocity: {Row.TodayTransactionCount} transactions today");
+            }
+            
+            // Rule 5: Daily Amount Threshold
+            if (!Row.TodayTransactionAmount_IsNull && Row.TodayTransactionAmount > 10000)
+            {
+                fraudScore += Math.Min(25, (Row.TodayTransactionAmount / 1000) * 2);
+                riskFactors.Add($"High daily amount: ${Row.TodayTransactionAmount:F2}");
+            }
+            
+            // Rule 6: High-Risk Merchant Categories
+            if (!Row.MerchantCategory_IsNull)
+            {
+                string[] highRiskCategories = {"ATM", "CASH_ADVANCE", "GAMBLING", "ADULT_ENTERTAINMENT"};
+                foreach (string category in highRiskCategories)
+                {
+                    if (Row.MerchantCategory.ToUpper().Contains(category))
+                    {
+                        fraudScore += 20;
+                        riskFactors.Add($"High-risk merchant category: {Row.MerchantCategory}");
+                        break;
+                    }
+                }
+            }
+            
+            // Rule 7: Threshold Avoidance Detection
+            if (Row.Amount >= 9500 && Row.Amount < 10000)
+            {
+                fraudScore += 25;
+                riskFactors.Add("Amount just under $10,000 reporting threshold");
+            }
+            
+            // Apply customer risk rating multiplier
+            if (!Row.RiskRating_IsNull)
+            {
+                switch (Row.RiskRating.ToUpper())
+                {
+                    case "HIGH":
+                        fraudScore *= 1.2;
+                        break;
+                    case "MEDIUM":
+                        fraudScore *= 1.1;
+                        break;
+                }
+            }
+            
+            // Cap fraud score at 100
+            fraudScore = Math.Min(100, fraudScore);
+            
+            // Set output values
+            Row.FraudScore = fraudScore;
+            Row.RiskFactors = string.Join("; ", riskFactors);
+            Row.RecommendedAction = DetermineAction(fraudScore);
+            Row.AlertRequired = fraudScore >= fraudThreshold;
+            
+            // Update processing statistics
+            Variables.AlertsGenerated += (Row.AlertRequired ? 1 : 0);
+        }
+        catch (Exception ex)
+        {
+            // Log error and set default values
+            Row.FraudScore = 0;
+            Row.RiskFactors = "Error in fraud analysis: " + ex.Message;
+            Row.RecommendedAction = "Review";
+            Row.AlertRequired = true;
+        }
+    }
+    
+    private string DetermineAction(double fraudScore)
+    {
+        if (fraudScore >= 90) return "Block";
+        if (fraudScore >= 75) return "Review";
+        if (fraudScore >= 50) return "Challenge";
+        return "Allow";
+    }
+}
+                </property>
+              </properties>
+              <inputs>
+                <input refId="2" name="Input 0">
+                  <inputColumns>
+                    <inputColumn refId="2" cachedDataType="i8" cachedName="TransactionID" lineageId="1" />
+                    <inputColumn refId="3" cachedDataType="r8" cachedName="Amount" lineageId="2" />
+                    <inputColumn refId="4" cachedDataType="dbTimeStamp" cachedName="TransactionDate" lineageId="3" />
+                    <inputColumn refId="5" cachedDataType="wstr" cachedLength="100" cachedName="MerchantCategory" lineageId="4" />
+                    <inputColumn refId="6" cachedDataType="wstr" cachedLength="50" cachedName="RiskRating" lineageId="5" />
+                    <inputColumn refId="7" cachedDataType="r8" cachedName="CustomerAvgAmount" lineageId="6" />
+                    <inputColumn refId="8" cachedDataType="r8" cachedName="CustomerStdDevAmount" lineageId="7" />
+                    <inputColumn refId="9" cachedDataType="i4" cachedName="TodayTransactionCount" lineageId="8" />
+                    <inputColumn refId="10" cachedDataType="r8" cachedName="TodayTransactionAmount" lineageId="9" />
+                  </inputColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output refId="2" name="Output 0">
+                  <outputColumns>
+                    <outputColumn refId="2" cachedDataType="r8" cachedName="FraudScore" lineageId="10" />
+                    <outputColumn refId="3" cachedDataType="wstr" cachedLength="4000" cachedName="RiskFactors" lineageId="11" />
+                    <outputColumn refId="4" cachedDataType="wstr" cachedLength="50" cachedName="RecommendedAction" lineageId="12" />
+                    <outputColumn refId="5" cachedDataType="bool" cachedName="AlertRequired" lineageId="13" />
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+
+            <!-- Conditional Split: High Risk Transactions -->
+            <component
+              refId="3"
+              name="Conditional Split"
+              componentClassID="Microsoft.ConditionalSplit">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  description="Specifies the default output for the component"
+                  name="DefaultOutputIndex">0</property>
+              </properties>
+              <inputs>
+                <input refId="3" name="Conditional Split Input">
+                  <inputColumns>
+                    <inputColumn refId="3" cachedDataType="bool" cachedName="AlertRequired" lineageId="13" />
+                    <inputColumn refId="4" cachedDataType="r8" cachedName="FraudScore" lineageId="10" />
+                  </inputColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output refId="3" name="High Risk Alerts">
+                  <properties>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the expression for the output"
+                      name="Expression">AlertRequired == TRUE</property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the column used to evaluate the expression"
+                      name="EvaluationOrder">0</property>
+                    <property
+                      dataType="System.Boolean"
+                      description="Indicates whether the expression provided is friendly."
+                      name="FriendlyExpression">true</property>
+                  </properties>
+                </output>
+                <output refId="4" name="Normal Transactions">
+                  <properties>
+                    <property
+                      dataType="System.String"
+                      description="Specifies the expression for the output"
+                      name="Expression"></property>
+                    <property
+                      dataType="System.Int32"
+                      description="Specifies the column used to evaluate the expression"
+                      name="EvaluationOrder">1</property>
+                  </properties>
+                </output>
+              </outputs>
+            </component>
+
+            <!-- Destination: Fraud Alerts -->
+            <component
+              refId="4"
+              name="Fraud Alerts Destination"
+              componentClassID="Microsoft.OLEDBDestination">
+              <properties>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[FRAUD].[Fraud_Alerts]</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode">3</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="4"
+                  connectionManagerID="Package.ConnectionManagers[BankingDB]"
+                  connectionManagerRefId="Package.ConnectionManagers[BankingDB]"
+                  name="OleDbConnection" />
+              </connections>
+            </component>
+
+            <!-- Destination: Update Transaction Scores -->
+            <component
+              refId="5"
+              name="Update Transaction Scores"
+              componentClassID="Microsoft.OLEDBDestination">
+              <properties>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">
+UPDATE BANKING.Transactions 
+SET FraudScore = ?, RiskScore = ?
+WHERE TransactionID = ?</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode">2</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="5"
+                  connectionManagerID="Package.ConnectionManagers[BankingDB]"
+                  connectionManagerRefId="Package.ConnectionManagers[BankingDB]"
+                  name="OleDbConnection" />
+              </connections>
+            </component>
+          </components>
+          <paths>
+            <path refId="1" startId="1" endId="2" />
+            <path refId="2" startId="2" endId="3" />
+            <path refId="3" startId="3" endId="4" name="High Risk Alerts" />
+            <path refId="4" startId="3" endId="5" name="Normal Transactions" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Send Fraud Alerts -->
+    <DTS:Executable
+      DTS:refId="Package\Send Fraud Alerts"
+      DTS:CreationName="Microsoft.SendMailTask"
+      DTS:Description="Send email notifications for high-risk fraud alerts"
+      DTS:DTSID="{FTASK003-0000-0000-0000-000000000003}"
+      DTS:ExecutableType="Microsoft.SendMailTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Send Fraud Alerts"
+      DTS:TaskContact="Send Mail Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SendMailTask:SendMailTaskData
+          SendMailTask:SmtpConnection=""
+          SendMailTask:From="banking-alerts@bank.com"
+          SendMailTask:To="fraud-team@bank.com;security@bank.com"
+          SendMailTask:Subject="Banking Platform - Fraud Alerts Generated"
+          SendMailTask:MessageSource="High-risk fraud alerts have been generated and require immediate attention. Please review the FRAUD.Fraud_Alerts table for details."
+          SendMailTask:Priority="High"
+          xmlns:SendMailTask="www.microsoft.com/sqlserver/dts/tasks/sendmailtask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+
+    <!-- Update Statistics -->
+    <DTS:Executable
+      DTS:refId="Package\Update Statistics"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Update fraud detection statistics and completion log"
+      DTS:DTSID="{FTASK004-0000-0000-0000-000000000004}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Update Statistics"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{FRAUD001-0000-0000-0000-000000000001}"
+          SQLTask:SqlStatementSource="
+-- Update fraud detection statistics
+DECLARE @AlertsGenerated INT = ?;
+DECLARE @ProcessedTransactions INT;
+
+SELECT @ProcessedTransactions = COUNT(*)
+FROM BANKING.Transactions 
+WHERE TransactionDate >= DATEADD(HOUR, -1, GETDATE())
+  AND FraudScore IS NOT NULL;
+
+-- Log completion
+UPDATE LOG.ETL_Execution_Log 
+SET EndTime = GETDATE(), 
+    Status = 'Completed',
+    RecordsProcessed = @ProcessedTransactions
+WHERE PackageName = 'Fraud_Detection' 
+  AND EndTime IS NULL;
+
+-- Update fraud detection metrics
+INSERT INTO ANALYTICS.Fraud_Detection_Metrics (
+    ProcessingDate,
+    TransactionsAnalyzed,
+    AlertsGenerated,
+    FalsePositiveRate,
+    ProcessingTime
+) VALUES (
+    CAST(GETDATE() AS DATE),
+    @ProcessedTransactions,
+    @AlertsGenerated,
+    0.0, -- Will be updated later based on investigations
+    DATEDIFF(SECOND, 
+        (SELECT MIN(StartTime) FROM LOG.ETL_Execution_Log WHERE PackageName = 'Fraud_Detection' AND CAST(StartTime AS DATE) = CAST(GETDATE() AS DATE)),
+        GETDATE()
+    )
+);
+
+PRINT 'Fraud Detection completed successfully';
+PRINT 'Transactions Analyzed: ' + CAST(@ProcessedTransactions AS VARCHAR(10));
+PRINT 'Alerts Generated: ' + CAST(@AlertsGenerated AS VARCHAR(10));"
+          SQLTask:ParameterMapping="0,Input,User::AlertsGenerated,3,-1,-1;"
+          xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+
+  <!-- Precedence Constraints -->
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Initialize to Analysis]"
+      DTS:CreationName=""
+      DTS:DTSID="{FPC00001-0000-0000-0000-000000000001}"
+      DTS:From="Package\Initialize Fraud Detection"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Initialize to Analysis"
+      DTS:To="Package\Real-time Fraud Analysis" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Analysis to Alerts]"
+      DTS:CreationName=""
+      DTS:DTSID="{FPC00002-0000-0000-0000-000000000002}"
+      DTS:From="Package\Real-time Fraud Analysis"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Analysis to Alerts"
+      DTS:To="Package\Send Fraud Alerts"
+      DTS:Expression="@[User::AlertsGenerated] > 0"
+      DTS:EvalOp="3" />
+    
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Analysis to Statistics]"
+      DTS:CreationName=""
+      DTS:DTSID="{FPC00003-0000-0000-0000-000000000003}"
+      DTS:From="Package\Real-time Fraud Analysis"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Analysis to Statistics"
+      DTS:To="Package\Update Statistics" />
+  </DTS:PrecedenceConstraints>
+
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+  <Package design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout Capacity="8" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
+        <NodeLayout Size="200,42" Id="Package\Initialize Fraud Detection" TopLeft="100,50" />
+        <NodeLayout Size="200,42" Id="Package\Real-time Fraud Analysis" TopLeft="100,120" />
+        <NodeLayout Size="200,42" Id="Package\Send Fraud Alerts" TopLeft="50,190" />
+        <NodeLayout Size="200,42" Id="Package\Update Statistics" TopLeft="150,190" />
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

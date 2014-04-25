@@ -1,0 +1,17 @@
+PaymentMethodID,CustomerID,PaymentType,CardNumber,CardType,ExpiryDate,CardHolderName,BillingAddress,IsDefault,IsActive,AddedDate,LastUsedDate,SecurityCode,TokenID
+1,1,Debit Card,****1234,Visa Debit,2026-12-31,John Smith,123 Main St New York NY 10001,1,1,2020-01-15 10:00:00,2024-01-22 09:15:00,***,TOKEN_001_VISA_1234
+2,1,Credit Card,****5678,Mastercard,2025-08-31,John Smith,123 Main St New York NY 10001,0,1,2020-03-10 14:30:00,2023-12-15 16:20:00,***,TOKEN_001_MC_5678
+3,2,Debit Card,****5678,Visa Debit,2027-03-31,Sarah Johnson,456 Oak Ave Los Angeles CA 90210,1,1,2019-05-20 11:15:00,2024-01-20 15:15:00,***,TOKEN_002_VISA_5678
+4,2,Credit Card,****9012,American Express,2026-11-30,Sarah Johnson,456 Oak Ave Los Angeles CA 90210,0,1,2019-06-15 09:45:00,2024-01-16 19:45:00,***,TOKEN_002_AMEX_9012
+5,3,Business Debit,****3456,Visa Business,2025-10-31,Michael Brown,789 Pine St Chicago IL 60601,1,1,2018-09-10 16:20:00,2024-01-17 14:55:00,***,TOKEN_003_VISA_BIZ_3456
+6,3,Business Credit,****7890,Mastercard Business,2026-07-31,Michael Brown,789 Pine St Chicago IL 60601,0,1,2018-11-05 13:10:00,2023-11-20 10:30:00,***,TOKEN_003_MC_BIZ_7890
+7,4,Debit Card,****7890,Visa Debit,2028-01-31,Emily Davis,321 Elm Dr Houston TX 77001,1,1,2021-03-25 12:00:00,2024-01-18 11:10:00,***,TOKEN_004_VISA_7890
+8,5,Debit Card,****2345,Visa Debit,2027-09-30,David Wilson,654 Maple Ln Phoenix AZ 85001,1,1,2020-11-12 15:45:00,2024-01-18 16:30:00,***,TOKEN_005_VISA_2345
+9,5,Credit Card,****6789,Chase Sapphire,2025-12-31,David Wilson,654 Maple Ln Phoenix AZ 85001,0,1,2021-02-20 10:20:00,2023-10-05 14:15:00,***,TOKEN_005_CHASE_6789
+10,6,Business Debit,****4567,Visa Business,2026-05-31,Lisa Anderson,987 Cedar Blvd Philadelphia PA 19101,1,1,2017-12-05 11:30:00,2024-01-19 09:45:00,***,TOKEN_006_VISA_BIZ_4567
+11,6,Business Credit,****8901,American Express Business,2025-04-30,Lisa Anderson,987 Cedar Blvd Philadelphia PA 19101,0,1,2018-01-15 14:00:00,2023-12-10 16:45:00,***,TOKEN_006_AMEX_BIZ_8901
+12,7,Debit Card,****8901,Visa Debit,2029-02-28,Robert Taylor,147 Birch St San Antonio TX 78201,1,1,2022-01-18 09:15:00,2024-01-20 08:00:00,***,TOKEN_007_VISA_8901
+13,8,Debit Card,****2345,Visa Debit,2027-06-30,Jennifer Martinez,258 Spruce Ave San Diego CA 92101,1,1,2019-08-14 13:20:00,2024-01-20 17:30:00,***,TOKEN_008_VISA_2345
+14,8,Credit Card,****6789,Mastercard,2026-09-30,Jennifer Martinez,258 Spruce Ave San Diego CA 92101,0,1,2019-09-10 16:40:00,2024-01-20 15:15:00,***,TOKEN_008_MC_6789
+15,9,Business Debit,****0123,Visa Business,2025-11-30,Christopher Garcia,369 Willow Rd Dallas TX 75201,1,1,2018-04-22 12:45:00,2024-01-21 10:45:00,***,TOKEN_009_VISA_BIZ_0123
+16,10,Debit Card,****6789,Visa Debit,2028-08-31,Amanda Rodriguez,741 Aspen Way San Jose CA 95101,1,1,2021-07-09 14:30:00,2024-01-21 14:20:00,***,TOKEN_010_VISA_6789

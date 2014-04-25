@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Development</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{B1A2N3K4-I5N6-G789-ABCD-123456789012}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Banking_Digital_Platform</RootNamespace>
+    <AssemblyName>Banking_Digital_Platform</AssemblyName>
+    <Name>Banking_Digital_Platform</Name>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <ProtectionLevel>EncryptSensitiveWithUserKey</ProtectionLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Development|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="Packages\" />
+    <Folder Include="Scripts\" />
+    <Folder Include="Config\" />
+    <Folder Include="Data\" />
+    <Folder Include="Monitoring\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectParameter Include="Project.params">
+      <Name>Project.params</Name>
+    </ProjectParameter>
+  </ItemGroup>
+  <ItemGroup>
+    <Package Include="Packages\Extract_Core_Banking.dtsx">
+      <Name>Extract_Core_Banking.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B1111111-1111-1111-1111-111111111111}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Extract_Digital_Channels.dtsx">
+      <Name>Extract_Digital_Channels.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B2222222-2222-2222-2222-222222222222}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Extract_Payment_Data.dtsx">
+      <Name>Extract_Payment_Data.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B3333333-3333-3333-3333-333333333333}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Extract_Risk_Data.dtsx">
+      <Name>Extract_Risk_Data.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B4444444-4444-4444-4444-444444444444}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Transaction_Analytics.dtsx">
+      <Name>Transaction_Analytics.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B5555555-5555-5555-5555-555555555555}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Fraud_Detection.dtsx">
+      <Name>Fraud_Detection.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B6666666-6666-6666-6666-666666666666}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Customer_Analytics.dtsx">
+      <Name>Customer_Analytics.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B7777777-7777-7777-7777-777777777777}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Regulatory_Reporting.dtsx">
+      <Name>Regulatory_Reporting.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B8888888-8888-8888-8888-888888888888}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Risk_Assessment.dtsx">
+      <Name>Risk_Assessment.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{B9999999-9999-9999-9999-999999999999}</SSIS:Property>
+    </Package>
+    <Package Include="Packages\Master_Banking_Orchestrator.dtsx">
+      <Name>Master_Banking_Orchestrator.dtsx</Name>
+      <SSIS:Property SSIS:Name="ID">{BAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}</SSIS:Property>
+    </Package>
+  </ItemGroup>
+</Project>

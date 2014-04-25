@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BankingDigitalPlatformRules>
+  <!-- Fraud Detection Rules Configuration -->
+  <FraudDetectionRules>
+    <Rule id="1" name="Large Amount Deviation" enabled="true">
+      <Description>Detect transactions significantly larger than customer average</Description>
+      <Threshold>3.0</Threshold>
+      <Severity>High</Severity>
+      <Action>Review</Action>
+      <Logic>Amount > (CustomerAvg + 3 * StdDev)</Logic>
+    </Rule>
+    <Rule id="2" name="Unusual Time Pattern" enabled="true">
+      <Description>Detect transactions outside normal hours (2 AM - 5 AM)</Description>
+      <Threshold>0.0</Threshold>
+      <Severity>Medium</Severity>
+      <Action>Challenge</Action>
+      <Logic>Hour >= 2 AND Hour <= 5</Logic>
+    </Rule>
+    <Rule id="3" name="Geographic Anomaly" enabled="true">
+      <Description>Detect transactions in unusual locations</Description>
+      <Threshold>500.0</Threshold>
+      <Severity>High</Severity>
+      <Action>Block</Action>
+      <Logic>Distance > 500 miles from last transaction</Logic>
+    </Rule>
+    <Rule id="4" name="High Velocity" enabled="true">
+      <Description>Detect rapid successive transactions</Description>
+      <Threshold>5.0</Threshold>
+      <Severity>Medium</Severity>
+      <Action>Review</Action>
+      <Logic>TransactionCount > 5 in 1 hour</Logic>
+    </Rule>
+    <Rule id="5" name="Round Amount Suspicious" enabled="true">
+      <Description>Detect suspicious round amounts</Description>
+      <Threshold>500.0</Threshold>
+      <Severity>Low</Severity>
+      <Action>Monitor</Action>
+      <Logic>Amount % 100 = 0 AND Amount >= 500</Logic>
+    </Rule>
+  </FraudDetectionRules>
+
+  <!-- Risk Assessment Rules -->
+  <RiskAssessmentRules>
+    <CreditRiskFactors>
+      <Factor name="CreditScore" weight="0.35">
+        <Range min="800" max="850" risk="Low" score="10"/>
+        <Range min="740" max="799" risk="Low" score="20"/>
+        <Range min="670" max="739" risk="Medium" score="40"/>
+        <Range min="580" max="669" risk="High" score="70"/>
+        <Range min="300" max="579" risk="Critical" score="90"/>
+      </Factor>
+      <Factor name="DebtToIncomeRatio" weight="0.25">
+        <Range min="0" max="20" risk="Low" score="10"/>
+        <Range min="21" max="36" risk="Medium" score="30"/>
+        <Range min="37" max="50" risk="High" score="60"/>
+        <Range min="51" max="100" risk="Critical" score="90"/>
+      </Factor>
+      <Factor name="AccountAge" weight="0.20">
+        <Range min="60" max="999" risk="Low" score="10"/>
+        <Range min="24" max="59" risk="Medium" score="30"/>
+        <Range min="12" max="23" risk="High" score="50"/>
+        <Range min="0" max="11" risk="Critical" score="80"/>
+      </Factor>
+      <Factor name="TransactionHistory" weight="0.20">
+        <Range min="0" max="2" risk="Low" score="10"/>
+        <Range min="3" max="5" risk="Medium" score="30"/>
+        <Range min="6" max="10" risk="High" score="60"/>
+        <Range min="11" max="999" risk="Critical" score="90"/>
+      </Factor>
+    </CreditRiskFactors>
+  </RiskAssessmentRules>
+
+  <!-- Digital Channel Rules -->
+  <DigitalChannelRules>
+    <AuthenticationRules>
+      <Rule name="Biometric_Required" enabled="true">
+        <Condition>TransactionAmount > 1000</Condition>
+        <Action>RequireBiometric</Action>
+      </Rule>
+      <Rule name="TwoFactor_Required" enabled="true">
+        <Condition>NewDevice OR ForeignLocation</Condition>
+        <Action>RequireTwoFactor</Action>
+      </Rule>
+      <Rule name="Additional_Verification" enabled="true">
+        <Condition>RiskScore > 50</Condition>
+        <Action>AdditionalVerification</Action>
+      </Rule>
+    </AuthenticationRules>
+    
+    <SessionRules>
+      <Rule name="Session_Timeout" enabled="true">
+        <Condition>InactivityMinutes > 15</Condition>
+        <Action>ForceLogout</Action>
+      </Rule>
+      <Rule name="Concurrent_Sessions" enabled="true">
+        <Condition>ActiveSessions > 3</Condition>
+        <Action>TerminateOldestSession</Action>
+      </Rule>
+    </SessionRules>
+  </DigitalChannelRules>
+
+  <!-- Payment Processing Rules -->
+  <PaymentProcessingRules>
+    <TransactionLimits>
+      <Limit type="Daily" accountType="Checking" amount="5000"/>
+      <Limit type="Daily" accountType="Savings" amount="2500"/>
+      <Limit type="Daily" accountType="Business" amount="50000"/>
+      <Limit type="Monthly" accountType="CreditCard" amount="25000"/>
+      <Limit type="Single" accountType="ATM" amount="500"/>
+    </TransactionLimits>
+    
+    <MerchantRules>
+      <HighRiskCategories>
+        <Category code="7995" name="Gambling" action="Block"/>
+        <Category code="5967" name="Adult Entertainment" action="Review"/>
+        <Category code="6051" name="Cryptocurrency" action="Review"/>
+        <Category code="4829" name="Money Transfer" action="Monitor"/>
+      </HighRiskCategories>
+    </MerchantRules>
+  </PaymentProcessingRules>
+
+  <!-- Regulatory Compliance Rules -->
+  <RegulatoryComplianceRules>
+    <AMLRules>
+      <Rule name="Large_Cash_Transaction" enabled="true">
+        <Threshold>10000</Threshold>
+        <Action>CTR_Filing</Action>
+        <Description>Currency Transaction Report filing required</Description>
+      </Rule>
+      <Rule name="Suspicious_Activity" enabled="true">
+        <Threshold>5000</Threshold>
+        <Action>SAR_Review</Action>
+        <Description>Suspicious Activity Report review required</Description>
+      </Rule>
+      <Rule name="Structuring_Detection" enabled="true">
+        <Pattern>Multiple transactions just under $10,000</Pattern>
+        <Action>Investigation</Action>
+        <Description>Potential structuring activity detected</Description>
+      </Rule>
+    </AMLRules>
+    
+    <KYCRules>
+      <Rule name="Customer_Due_Diligence" enabled="true">
+        <Trigger>NewCustomer OR HighRiskCustomer</Trigger>
+        <Action>Enhanced_KYC</Action>
+        <Documentation>Enhanced due diligence documentation required</Documentation>
+      </Rule>
+      <Rule name="Beneficial_Ownership" enabled="true">
+        <Trigger>BusinessAccount AND Ownership > 25%</Trigger>
+        <Action>Beneficial_Owner_Verification</Action>
+        <Documentation>Beneficial ownership verification required</Documentation>
+      </Rule>
+    </KYCRules>
+  </RegulatoryComplianceRules>
+
+  <!-- Data Quality Rules -->
+  <DataQualityRules>
+    <ValidationRules>
+      <Rule field="CustomerSSN" pattern="^\d{3}-\d{2}-\d{4}$" required="true"/>
+      <Rule field="AccountNumber" pattern="^ACC\d{9}$" required="true"/>
+      <Rule field="TransactionAmount" dataType="decimal" required="true"/>
+      <Rule field="Email" pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" required="false"/>
+      <Rule field="Phone" pattern="^\d{3}-\d{4}$" required="false"/>
+    </ValidationRules>
+    
+    <CleansingRules>
+      <Rule field="CustomerName" action="TitleCase"/>
+      <Rule field="Address" action="StandardizeAddress"/>
+      <Rule field="Phone" action="FormatPhone"/>
+      <Rule field="Email" action="LowerCase"/>
+    </CleansingRules>
+  </DataQualityRules>
+
+  <!-- Performance and Monitoring Rules -->
+  <PerformanceRules>
+    <ETLPerformance>
+      <Threshold metric="ProcessingTime" value="300" unit="seconds" action="Alert"/>
+      <Threshold metric="ErrorRate" value="5" unit="percent" action="Stop"/>
+      <Threshold metric="RecordThroughput" value="1000" unit="records_per_minute" action="Monitor"/>
+    </ETLPerformance>
+    
+    <SystemHealth>
+      <Threshold metric="CPUUsage" value="80" unit="percent" action="Alert"/>
+      <Threshold metric="MemoryUsage" value="85" unit="percent" action="Alert"/>
+      <Threshold metric="DiskSpace" value="90" unit="percent" action="Critical"/>
+    </SystemHealth>
+  </PerformanceRules>
+
+  <!-- Notification Rules -->
+  <NotificationRules>
+    <EmailNotifications>
+      <Recipient type="FraudTeam" email="fraud-team@bank.com" events="HighRiskTransaction,FraudAlert"/>
+      <Recipient type="RiskManagement" email="risk@bank.com" events="RiskAssessment,ComplianceAlert"/>
+      <Recipient type="ITOperations" email="itops@bank.com" events="SystemAlert,ETLFailure"/>
+      <Recipient type="Compliance" email="compliance@bank.com" events="RegulatoryAlert,AMLAlert"/>
+    </EmailNotifications>
+    
+    <SMSNotifications>
+      <Recipient type="OnCallManager" phone="+1-555-0199" events="CriticalAlert,SystemDown"/>
+    </SMSNotifications>
+  </NotificationRules>
+</BankingDigitalPlatformRules>
